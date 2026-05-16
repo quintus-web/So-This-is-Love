@@ -4,192 +4,761 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>So This Is Love | Official Pitch</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:wght@200;300;400;500&display=swap" rel="stylesheet">
     <style>
-        /* CSS STYLES - Derived from image_0.png */
         :root {
-            /* Samplings from the artwork */
-            --bg-deep: #0a0a0a;
-            --emerald-brand: #1c523c; 
-            --emerald-light: #2c7257;
+            --bg-ink: #060a07;
+            --emerald: #1f6447;
+            --emerald-bright: #2d8f63;
+            --gold: #c9a84c;
+            --cream: #f0ebe0;
             --white: #ffffff;
-            --dim-text: rgba(255, 255, 255, 0.6);
-            --glass-card: rgba(255, 255, 255, 0.03);
-            --border-soft: rgba(255, 255, 255, 0.08);
+            --dim: rgba(240, 235, 224, 0.45);
+            --border: rgba(240, 235, 224, 0.08);
+            --glass: rgba(240, 235, 224, 0.03);
         }
 
-        * { box-sizing: border-box; transition: all 0.4s ease; scroll-behavior: smooth; }
-        body { margin: 0; padding: 0; background-color: var(--bg-deep); color: var(--white); font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* The Full-Image Mural Background */
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-ink);
+            color: var(--cream);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom cursor */
+        .cursor {
+            width: 8px; height: 8px;
+            background: var(--gold);
+            border-radius: 50%;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease;
+        }
+        .cursor-ring {
+            width: 36px; height: 36px;
+            border: 1px solid rgba(201,168,76,0.4);
+            border-radius: 50%;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.4s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+        }
+        body:hover .cursor-ring { opacity: 1; }
+
+        /* Mural Background */
         .mural-bg {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            /* Reference to the complete image_0.png */
+            inset: 0;
             background-image: url('https://i.scdn.co/image/ab6765630000ba8a7c645396696d708e31a89c9d');
             background-size: cover;
             background-position: center;
-            z-index: -2;
-            filter: grayscale(20%); /* Softens the portrait side */
+            z-index: -3;
+            filter: grayscale(30%) brightness(0.5);
+            transform: scale(1.04);
+            transition: transform 12s ease;
         }
+        .mural-bg.loaded { transform: scale(1); }
 
-        /* The Tint/Text Overlay */
-        .tint {
+        /* Gradient layers */
+        .tint-left {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(to right, rgba(10,10,10,0.95) 20%, rgba(10,10,10,0.5) 100%);
+            inset: 0;
+            background: linear-gradient(110deg,
+                rgba(6,10,7,0.97) 0%,
+                rgba(6,10,7,0.82) 40%,
+                rgba(6,10,7,0.3) 70%,
+                rgba(6,10,7,0.1) 100%);
+            z-index: -2;
+        }
+        .tint-bottom {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: 35vh;
+            background: linear-gradient(to top, var(--bg-ink) 0%, transparent 100%);
             z-index: -1;
         }
 
-        .container { max-width: 1100px; margin: 0 auto; padding: 0 30px; }
+        /* Noise grain overlay */
+        .grain {
+            position: fixed;
+            inset: -50%;
+            width: 200%; height: 200%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.6;
+            animation: grain-drift 8s steps(2) infinite;
+        }
+        @keyframes grain-drift {
+            0%,100% { transform: translate(0,0); }
+            10% { transform: translate(-2%,-3%); }
+            20% { transform: translate(3%,1%); }
+            30% { transform: translate(-1%,4%); }
+            40% { transform: translate(2%,-2%); }
+            50% { transform: translate(-3%,2%); }
+            60% { transform: translate(1%,-4%); }
+            70% { transform: translate(3%,3%); }
+            80% { transform: translate(-2%,1%); }
+            90% { transform: translate(2%,-1%); }
+        }
 
-        /* Modern Nav */
-        nav { padding: 40px 0; display: flex; justify-content: space-between; align-items: center; }
-        .logo { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--emerald-light); text-decoration: none; text-transform: uppercase; letter-spacing: 3px; }
+        /* Layout */
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+
+        /* Nav */
+        nav {
+            padding: 44px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gold);
+            text-decoration: none;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        .nav-tag {
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+        .nav-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--emerald-bright);
+            animation: pulse 2.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.7); }
+        }
 
         /* Hero */
-        header { padding: 12vh 0 6vh; }
-        .hero-label { font-size: 0.8rem; letter-spacing: 5px; text-transform: uppercase; color: var(--emerald-light); font-weight: 700; margin-bottom: 20px; display: block; }
-        h1 { font-family: 'Playfair Display', serif; font-size: clamp(3.5rem, 10vw, 6.5rem); margin: 0; line-height: 0.9; }
-        h1 i { font-style: italic; font-weight: 400; }
-
-        /* Sections */
-        section { padding: 80px 0; }
-        h2.section-label { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 40px; }
-
-        /* Glass Cards - Mirroring the "With Jules" Emerald Block */
-        .glass-spotlight {
-            background: var(--glass-card);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--border-soft);
-            border-radius: 32px;
-            padding: 30px;
-            display: flex; gap: 30px; align-items: center;
-            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        header {
+            padding: 14vh 0 8vh;
+            position: relative;
+        }
+        .hero-eyebrow {
+            font-size: 0.68rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--gold);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+            opacity: 0;
+            animation: fade-up 0.8s ease 0.2s forwards;
+        }
+        .hero-eyebrow::before {
+            content: '';
+            display: block;
+            width: 40px; height: 1px;
+            background: var(--gold);
+        }
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(4rem, 11vw, 7.5rem);
+            line-height: 0.88;
+            font-weight: 300;
+            margin-bottom: 36px;
+            opacity: 0;
+            animation: fade-up 0.9s ease 0.4s forwards;
+        }
+        h1 em {
+            font-style: italic;
+            font-weight: 300;
+            color: var(--emerald-bright);
+            display: block;
+        }
+        .hero-sub {
+            max-width: 420px;
+            font-size: 1rem;
+            line-height: 1.75;
+            color: var(--dim);
+            font-weight: 300;
+            opacity: 0;
+            animation: fade-up 0.9s ease 0.6s forwards;
         }
 
-        .spotlight-info { flex: 1.5; }
-        .spotlight-info h3 { font-family: 'Playfair Display', serif; font-size: 2rem; margin: 0 0 10px; }
-        .spotlight-info p { color: var(--dim-text); font-weight: 200; font-size: 1rem; margin-bottom: 25px; }
-
-        .player-wrap { flex: 1; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
-
-        /* Expanded Archive */
-        .archive-flex { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
-        .ep-card { background: rgba(0,0,0,0.3); border: 1px solid var(--border-soft); border-radius: 20px; padding: 25px; }
-        .ep-card:hover { border-color: var(--emerald-light); transform: translateY(-5px); }
-        .ep-card h4 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin: 0 0 8px; }
-        .ep-card p { font-size: 0.85rem; color: var(--dim-text); font-weight: 200; }
-
-        /* About & Submission Portal (The "Business" Expansion) */
-        .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; padding: 80px 0; }
-        .about h3, .submit h3 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 20px; }
-        .submit { background: var(--emerald-brand); padding: 40px; border-radius: 24px; text-align: center; }
-        .btn-cta { 
-            display: inline-block; margin-top: 20px; padding: 15px 40px; 
-            background: var(--white); color: #000; text-decoration: none; 
-            border-radius: 50px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+        /* Season counter strip */
+        .season-strip {
+            display: flex;
+            gap: 0;
+            margin-top: 60px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fade-up 0.9s ease 0.8s forwards;
+        }
+        .season-item {
+            flex: 1;
+            padding: 20px 24px;
+            border-right: 1px solid var(--border);
+            transition: background 0.3s ease;
+        }
+        .season-item:last-child { border-right: none; }
+        .season-item:hover { background: var(--glass); }
+        .season-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--white);
+            line-height: 1;
+        }
+        .season-label {
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-top: 4px;
         }
 
-        /* Support & M-Pesa - Stylized after image_0.png */
-        .support-strip {
-            background-color: var(--emerald-brand);
-            padding: 50px;
-            border-radius: 0 60px 0 60px;
-            display: flex; justify-content: space-between; align-items: center;
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin: 80px 0 50px;
+        }
+        .divider-line { flex: 1; height: 1px; background: var(--border); }
+        .divider-text {
+            font-size: 0.65rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        /* Spotlight Feature */
+        .spotlight {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 2px;
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: var(--border);
+        }
+        .spotlight-left {
+            background: rgba(31, 100, 71, 0.12);
+            backdrop-filter: blur(30px);
+            padding: 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .spotlight-right {
+            background: rgba(6, 10, 7, 0.6);
+            backdrop-filter: blur(30px);
+            padding: 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .ep-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--emerald-bright);
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+        .ep-badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--emerald-bright);
+        }
+        .spotlight-left h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3rem;
+            font-weight: 400;
+            line-height: 1.05;
+            margin-bottom: 18px;
+        }
+        .spotlight-left p {
+            color: var(--dim);
+            font-size: 0.95rem;
+            line-height: 1.8;
+            max-width: 340px;
+        }
+        .player-label {
+            font-size: 0.62rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 16px;
+        }
+        .player-wrap {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        /* Archive Grid */
+        .archive-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            background: var(--border);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .ep-card {
+            background: var(--bg-ink);
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.4s ease;
+            cursor: none;
+        }
+        .ep-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--emerald-bright);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .ep-card:hover { background: rgba(31, 100, 71, 0.08); }
+        .ep-card:hover::after { transform: scaleX(1); }
+        .ep-season {
+            font-size: 0.62rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--emerald-bright);
+            font-weight: 500;
+            margin-bottom: 14px;
+            display: block;
+        }
+        .ep-card h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 400;
+            margin-bottom: 12px;
+            line-height: 1.1;
+        }
+        .ep-card p {
+            font-size: 0.83rem;
+            color: var(--dim);
+            line-height: 1.7;
+        }
+        .ep-arrow {
+            display: inline-block;
+            margin-top: 20px;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .ep-card:hover .ep-arrow { opacity: 1; transform: translateX(0); }
+
+        /* About + Submit */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+            padding: 80px 0;
+        }
+        .about-eyebrow {
+            font-size: 0.65rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+        .about h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.8rem;
+            font-weight: 300;
+            line-height: 1.1;
+            margin-bottom: 22px;
+        }
+        .about p {
+            color: var(--dim);
+            line-height: 1.85;
+            font-size: 0.95rem;
+        }
+        .about p + p { margin-top: 16px; }
+
+        .submit-panel {
+            background: linear-gradient(135deg, var(--emerald) 0%, #163d2a 100%);
+            border-radius: 28px;
+            padding: 48px 44px;
+            border: 1px solid rgba(45, 143, 99, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .submit-panel::before {
+            content: '"';
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 16rem;
+            color: rgba(255,255,255,0.04);
+            position: absolute;
+            top: -40px; right: -10px;
+            line-height: 1;
+            pointer-events: none;
+        }
+        .submit-panel h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            font-weight: 400;
+            margin-bottom: 14px;
+        }
+        .submit-panel p {
+            font-size: 0.9rem;
+            line-height: 1.75;
+            color: rgba(255,255,255,0.65);
+            margin-bottom: 32px;
+        }
+        .btn-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 36px;
+            background: var(--cream);
+            color: #0a1a0f;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        .btn-cta:hover { background: var(--white); transform: scale(1.02); }
+        .btn-cta::after { content: '→'; font-size: 0.9rem; }
+
+        /* M-Pesa Strip */
+        .support-block {
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 40px;
+            padding: 50px 56px;
             margin-bottom: 80px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
         }
-        .support-strip h3 { font-family: 'Playfair Display', serif; font-size: 2rem; margin: 0; }
-        .till-value { font-size: 2.8rem; font-weight: 700; letter-spacing: -1px; }
+        .support-block::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            background: linear-gradient(to bottom, var(--emerald-bright), var(--gold));
+            border-radius: 4px 0 0 4px;
+        }
+        .support-label {
+            font-size: 0.65rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--emerald-bright);
+            margin-bottom: 10px;
+        }
+        .support-block h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            font-weight: 300;
+            margin-bottom: 8px;
+        }
+        .support-block p {
+            color: var(--dim);
+            font-size: 0.9rem;
+        }
+        .till-box { text-align: right; }
+        .till-label {
+            font-size: 0.62rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--dim);
+            display: block;
+            margin-bottom: 8px;
+        }
+        .till-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.5rem;
+            font-weight: 600;
+            color: var(--gold);
+            letter-spacing: -1px;
+            line-height: 1;
+        }
 
-        footer { text-align: center; padding: 50px 0; border-top: 1px solid var(--border-soft); opacity: 0.4; font-size: 0.7rem; letter-spacing: 2px; }
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 44px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .footer-left {
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+        .footer-right {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            font-style: italic;
+            color: var(--dim);
+        }
 
-        @media (max-width: 850px) {
-            .glass-spotlight { flex-direction: column; text-align: center; border-radius: 24px; padding: 20px; }
-            .portal-grid { grid-template-columns: 1fr; }
-            .support-strip { flex-direction: column; text-align: center; gap: 20px; }
-            .till-value { font-size: 2rem; }
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .container { padding: 0 24px; }
+            .spotlight { grid-template-columns: 1fr; }
+            .archive-grid { grid-template-columns: 1fr; }
+            .two-col { grid-template-columns: 1fr; gap: 40px; }
+            .support-block { grid-template-columns: 1fr; padding: 36px 30px; }
+            .till-box { text-align: left; }
+            .season-strip { display: grid; grid-template-columns: repeat(2, 1fr); }
+            .season-item:nth-child(3) { border-right: none; }
+            footer { flex-direction: column; gap: 12px; text-align: center; }
         }
     </style>
 </head>
 <body>
 
-    <div class="mural-bg"></div>
-    <div class="tint"></div>
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+
+    <div class="mural-bg" id="mural"></div>
+    <div class="tint-left"></div>
+    <div class="tint-bottom"></div>
+    <div class="grain"></div>
 
     <div class="container">
+
         <nav>
             <a href="#" class="logo">S.T.I.L</a>
-            <div style="font-size: 0.7rem; letter-spacing: 2px;">DOCUMENTARY SERIES</div>
+            <div class="nav-right">
+                <div class="nav-dot"></div>
+                <span class="nav-tag">Documentary Series</span>
+            </div>
         </nav>
 
         <header>
-            <span class="hero-label">A Meeting of Self</span>
-            <h1>So This <br><i>is Love</i></h1>
+            <div class="hero-eyebrow">A Meeting of Self</div>
+            <h1>
+                So This<br>
+                <em>is Love</em>
+            </h1>
+            <p class="hero-sub">A documentary series exploring Kenyan stories of heartbreak, connection, and the quiet courage it takes to become yourself.</p>
+
+            <div class="season-strip">
+                <div class="season-item">
+                    <div class="season-num">06</div>
+                    <div class="season-label">Seasons</div>
+                </div>
+                <div class="season-item">
+                    <div class="season-num">60+</div>
+                    <div class="season-label">Episodes</div>
+                </div>
+                <div class="season-item">
+                    <div class="season-num">NBI</div>
+                    <div class="season-label">Based in Nairobi</div>
+                </div>
+            </div>
         </header>
 
-        <section>
-            <div class="glass-spotlight">
-                <div class="spotlight-info">
-                    <span style="color: var(--emerald-light); font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; display: block; margin-bottom: 10px;">SEASON 05 Highlight</span>
-                    <h3>Finding Basma</h3>
+        <!-- Featured Episode -->
+        <div class="divider reveal">
+            <div class="divider-line"></div>
+            <span class="divider-text">Season Highlight</span>
+            <div class="divider-line"></div>
+        </div>
+
+        <div class="spotlight reveal">
+            <div class="spotlight-left">
+                <div>
+                    <span class="ep-badge">Season 05 · Featured Episode</span>
+                    <h3>Finding<br>Basma</h3>
                     <p>A narrative about agency, cultural collision, and the quiet revolution of choosing self. This conversation redefined love for an entire generation.</p>
                 </div>
-                <div class="player-wrap">
-                    <iframe style="border-radius:12px" src="https://open.spotify.com/embed/episode/7uDJgzlUaKsotoexLQcKjW?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+            <div class="spotlight-right">
+                <div>
+                    <div class="player-label">Listen Now</div>
+                    <div class="player-wrap">
+                        <iframe style="border-radius:10px; display:block;" src="https://open.spotify.com/embed/episode/7uDJgzlUaKsotoexLQcKjW?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                    </div>
                 </div>
             </div>
-        </section>
+        </div>
 
-        <section id="archive">
-            <h2 class="section-label">Selected Journeys</h2>
-            <div class="archive-flex">
-                <div class="ep-card">
-                    <span style="color: var(--emerald-light); font-size: 0.7rem; letter-spacing: 1px;">S06</span>
-                    <h4>Jerry & Liam</h4>
-                    <p>Understanding male vulnerability and healing from childhood abandonment.</p>
-                </div>
-                <div class="ep-card">
-                    <span style="color: var(--emerald-light); font-size: 0.7rem; letter-spacing: 1px;">S05</span>
-                    <h4>Nelly</h4>
-                    <p>The friction of choice and culture in the heart of modern Nairobi.</p>
-                </div>
-                <div class="ep-card">
-                    <span style="color: var(--emerald-light); font-size: 0.7rem; letter-spacing: 1px;">S01</span>
-                    <h4>Melody</h4>
-                    <p>The origin story. A decade after heartbreak, the lessons remain.</p>
-                </div>
-            </div>
-        </section>
+        <!-- Archive -->
+        <div class="divider reveal" style="margin-top:80px;">
+            <div class="divider-line"></div>
+            <span class="divider-text">Selected Journeys</span>
+            <div class="divider-line"></div>
+        </div>
 
-        <div class="portal-grid">
-            <div class="about">
-                <h3>The Voice</h3>
-                <p style="font-weight: 200; color: var(--dim-text); font-size: 1.1rem;">Hosted by Julia Gaitho, <i>So This Is Love</i> is a safe space for Kenyan narratives. We document the messy, beautiful human experiences that define who we become. We explore heartbreak, loss, and the silent courage found in connection.</p>
+        <div class="archive-grid reveal">
+            <div class="ep-card">
+                <span class="ep-season">Season 06</span>
+                <h4>Jerry &amp; Liam</h4>
+                <p>Understanding male vulnerability and healing from childhood abandonment.</p>
+                <span class="ep-arrow">Listen →</span>
             </div>
-            <div class="submit">
+            <div class="ep-card">
+                <span class="ep-season">Season 05</span>
+                <h4>Nelly</h4>
+                <p>The friction of choice and culture in the heart of modern Nairobi.</p>
+                <span class="ep-arrow">Listen →</span>
+            </div>
+            <div class="ep-card">
+                <span class="ep-season">Season 01</span>
+                <h4>Melody</h4>
+                <p>The origin story. A decade after heartbreak, the lessons remain.</p>
+                <span class="ep-arrow">Listen →</span>
+            </div>
+        </div>
+
+        <!-- About + Submit -->
+        <div class="two-col">
+            <div class="about reveal">
+                <div class="about-eyebrow">The Voice</div>
+                <h3>Julia<br>Gaitho</h3>
+                <p>Hosted by Julia Gaitho, <em>So This Is Love</em> is a safe space for Kenyan narratives. We document the messy, beautiful human experiences that define who we become.</p>
+                <p>We explore heartbreak, loss, and the silent courage found in connection — one story at a time.</p>
+            </div>
+            <div class="submit-panel reveal reveal-delay-2">
                 <h3>Submit Your Journey</h3>
-                <p>We are always looking for the next narrative. Stories can be shared anonymously.</p>
+                <p>We are always looking for the next narrative. Stories can be shared completely anonymously — your truth, your terms.</p>
                 <a href="mailto:sothisislovepodcastke@gmail.com" class="btn-cta">Start Here</a>
             </div>
         </div>
 
-        <section class="support-strip">
-            <div class="support-content">
-                <h3>Support independence.</h3>
-                <p style="margin: 5px 0 0; opacity: 0.7; font-weight: 200;">Keep Kenyan narratives alive.</p>
+        <!-- Support Strip -->
+        <div class="support-block reveal">
+            <div>
+                <div class="support-label">Support Independent Storytelling</div>
+                <h3>Keep Kenyan narratives alive.</h3>
+                <p>Your contribution sustains this work and makes space for more stories like these.</p>
             </div>
             <div class="till-box">
-                <span style="font-size: 0.7rem; letter-spacing: 3px; opacity: 0.7; text-transform: uppercase;">Lipa Na M-Pesa Till</span>
+                <span class="till-label">Lipa Na M-Pesa Till</span>
                 <strong class="till-value">9095819</strong>
             </div>
-        </section>
+        </div>
 
         <footer>
-            <p>DESIGNED FOR THE JOURNEY • NAIROBI • 2026</p>
+            <span class="footer-left">Nairobi · 2026</span>
+            <span class="footer-right">Designed for the journey</span>
         </footer>
+
     </div>
+
+    <script>
+        // Custom cursor
+        const cursor = document.getElementById('cursor');
+        const ring = document.getElementById('cursor-ring');
+        let mx = -100, my = -100, rx = -100, ry = -100;
+
+        document.addEventListener('mousemove', e => {
+            mx = e.clientX; my = e.clientY;
+            cursor.style.transform = `translate(${mx - 4}px, ${my - 4}px)`;
+        });
+
+        function animateRing() {
+            rx += (mx - rx) * 0.12;
+            ry += (my - ry) * 0.12;
+            ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+            requestAnimationFrame(animateRing);
+        }
+        animateRing();
+
+        document.querySelectorAll('a, .ep-card, .season-item, .btn-cta').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.transform += ' scale(2)';
+                ring.style.width = '56px';
+                ring.style.height = '56px';
+                ring.style.borderColor = 'rgba(201,168,76,0.7)';
+            });
+            el.addEventListener('mouseleave', () => {
+                ring.style.width = '36px';
+                ring.style.height = '36px';
+                ring.style.borderColor = 'rgba(201,168,76,0.4)';
+            });
+        });
+
+        // Mural parallax entrance
+        const mural = document.getElementById('mural');
+        setTimeout(() => mural.classList.add('loaded'), 100);
+
+        // Scroll reveal
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        reveals.forEach(el => observer.observe(el));
+
+        // Subtle parallax on mural
+        window.addEventListener('scroll', () => {
+            const y = window.scrollY;
+            mural.style.transform = `translateY(${y * 0.2}px) scale(1)`;
+        });
+    </script>
 
 </body>
 </html>
